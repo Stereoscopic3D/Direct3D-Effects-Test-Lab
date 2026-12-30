@@ -1,14 +1,21 @@
 # Direct3D Effects Test Lab
 
-A small Windows-native test harness intended for comparing shader-effect behavior through different Direct3D translation paths. The launcher lets you select Direct3D 9, 10, or 11 and then select an effect independently.
+A Windows-native diagnostic scene for comparing Direct3D 9, 10, and 11 rendering paths. The scene now uses triangle-list mesh geometry (a rotating 3D cube above a ground plane), perspective camera transforms, a depth buffer, per-vertex normals, and world-space lighting. It is continuously rendered rather than being a one-shot shader preview.
 
-## Included test modes
+## Controls
+
+- **Up / Down:** previous / next Direct3D API (9, 10, 11).
+- **Left / Right:** previous / next effect.
+- **F** or **Alt+Enter:** toggle fullscreen.
+- The on-screen overlay displays the active API and effect. The fullscreen button is the only visible control.
+
+## Effects
 
 - Baseline scene
 - Lambert diffuse lighting
 - Phong-style specular lighting
-- A procedural projected-shadow test
-- Approximate screen-space ambient occlusion
+- Projected-shadow approximation
+- Approximate ambient occlusion
 - Environment/reflection approximation
 - Toon shading
 - Distance fog
@@ -18,9 +25,9 @@ A small Windows-native test harness intended for comparing shader-effect behavio
 - Ambient plus direct lighting
 - Depth visualization
 - Rim lighting
-- Procedural bump/normal-detail approximation
+- Procedural bump/detail
 
-The scene is deliberately deterministic and asset-free. It is a shader diagnostic scene, not a production renderer. Several entries are visual approximations (notably AO, bloom, reflection, and deferred-style composition); the projected-shadow mode uses a simple analytic occluder rather than a shadow-map render pass. This first harness establishes repeatable shader/API paths. It does not yet implement full shadow-map, SSAO, SSR, multi-target G-buffer, cascaded-shadow, or physically based pipelines.
+Some entries remain visual approximations: AO, bloom, reflection, and deferred-style composition are not yet full multi-pass implementations. The projected-shadow mode is an analytic approximation rather than a shadow-map pass. The purpose of this version is to provide real 3D geometry, perspective/depth testing, and consistent API selection for stereo and shader-path diagnostics.
 
 ## Build
 
@@ -32,18 +39,8 @@ cmake --build build --config Release
 .\build\Release\EffectLab.exe
 ```
 
-Run the executable from the repository root so `shaders/effects.hlsl` is found. The GitHub Actions workflow builds Debug and Release x64 and uploads the Release executable.
+Run the executable from the repository root so `shaders/effects.hlsl` is found. GitHub Actions builds Debug and Release x64 and uploads the Release executable.
 
-## Test workflow
+## Comparison notes
 
-1. Select the Direct3D API in the top-left combo box.
-2. Select an effect in the Effect combo box.
-3. Press **Run selected test** (changing the effect also redraws).
-4. Repeat the same effect under each API. Keep window size and driver settings constant when comparing captures.
-
-## Current limitations
-
-- The renderer uses a fullscreen shader to synthesize a simple sphere/floor scene. It is designed to isolate shader compilation, constant delivery, rasterization, and presentation across API versions.
-- D3D9 uses Shader Model 3.0; D3D10/11 use Shader Model 4.0-compatible bytecode so the same source can be compiled for each API.
-- No external textures, models, or runtime dependencies are required beyond the Windows graphics runtimes.
-- This initial version is a baseline harness, not a complete implementation of every technique. The advanced effects should be upgraded to real multi-pass implementations as the first-pass API parity is validated.
+Use the same effect, window size, and driver settings for each API. D3D9 uses Shader Model 3.0; D3D10/11 use Shader Model 4.0-compatible bytecode. All three paths render the same mesh and camera scene with a real depth attachment. The application submits conventional mono geometry; stereo eye separation is expected to be introduced by the translation/stereo layer under test, not hard-coded by this harness.
