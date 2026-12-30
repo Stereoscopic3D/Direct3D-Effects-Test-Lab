@@ -2,3 +2,13 @@ build/
 .vs/
 *.user
 *.suo
+d3d10core.dll
+d3d11.dll
+d3d8.dll
+d3d9.dll
+dxgi.dll
+EffectLab.exe
+VKS3D.ini
+EffectLab_d3d11.log
+EffectLab_dxgi.log
+EffectLab_d3d9.log
