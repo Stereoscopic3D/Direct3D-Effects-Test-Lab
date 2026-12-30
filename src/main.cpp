@@ -32,6 +32,16 @@ enum Effect {
   E_DEPTH,
   E_RIM,
   E_BUMP,
+  E_BLINN_PHONG,
+  E_GGX,
+  E_OREN_NAYAR,
+  E_MULTI_LIGHT,
+  E_SPOTLIGHT,
+  E_INVERSE_SQUARE,
+  E_SOFT_SHADOW_3,
+  E_SOFT_SHADOW_WIDE,
+  E_SOFT_SHADOW_5,
+  E_CONTACT_SHADOW,
   E_COUNT
 };
 static const wchar_t* apiNames[] = {L"Direct3D 9", L"Direct3D 10",
@@ -50,7 +60,17 @@ static const wchar_t* effectNames[] = {L"Scene / baseline",
                                        L"Ambient + direct light",
                                        L"Depth visualization",
                                        L"Rim lighting",
-                                       L"Procedural normal detail"};
+                                       L"Procedural normal detail",
+                                       L"Blinn-Phong lighting",
+                                       L"GGX microfacet lighting",
+                                       L"Oren-Nayar diffuse",
+                                       L"Multiple point lights",
+                                       L"Spotlight with cone falloff",
+                                       L"Inverse-square point light",
+                                       L"Soft cube shadow (3x3)",
+                                       L"Wide soft cube shadow (3x3)",
+                                       L"Soft cube shadow (5x5)",
+                                       L"Contact-hardening approximation"};
 struct V {
   float x, y, z, nx, ny, nz, u, v;
 };
@@ -200,12 +220,13 @@ static void releaseAll() {
     x = nullptr;  \
   }
   REL(ps9)
-  REL(vs9) REL(decl9) REL(vb9) REL(dev9) REL(d9) REL(depthState10)
-      REL(rasterState10) REL(layout10) REL(ps10) REL(vs10) REL(cb10) REL(vb10)
-          REL(dsv10) REL(depthTex10) REL(rtv10) REL(sc10) REL(dev10)
-              REL(depthState11) REL(rasterState11) REL(layout11) REL(ps11)
-                  REL(vs11) REL(cb11) REL(vb11) REL(dsv11) REL(depthTex11)
-                      REL(rtv11) REL(sc11) REL(ctx11) REL(dev11)
+  REL(vs9)
+  REL(decl9) REL(vb9) REL(dev9) REL(d9) REL(depthState10) REL(rasterState10)
+      REL(layout10) REL(ps10) REL(vs10) REL(cb10) REL(vb10) REL(dsv10)
+          REL(depthTex10) REL(rtv10) REL(sc10) REL(dev10) REL(depthState11)
+              REL(rasterState11) REL(layout11) REL(ps11) REL(vs11) REL(cb11)
+                  REL(vb11) REL(dsv11) REL(depthTex11) REL(rtv11) REL(sc11)
+                      REL(ctx11) REL(dev11)
 #undef REL
                           g_ready = false;
 }
