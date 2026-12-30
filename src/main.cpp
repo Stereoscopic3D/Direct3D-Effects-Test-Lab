@@ -92,8 +92,9 @@ static void releaseAll() {
     x = nullptr;  \
   }
   REL(ps9)
-  REL(vs9) REL(decl9) REL(vb9) REL(dev9) REL(d9) REL(cb10) REL(layout10)
-      REL(ps10) REL(vs10) REL(vb10) REL(rtv10) REL(sc10) REL(dev10) REL(cb11)
+  REL(vs9)
+  REL(decl9) REL(vb9) REL(dev9) REL(d9) REL(cb10) REL(layout10) REL(ps10)
+      REL(vs10) REL(vb10) REL(rtv10) REL(sc10) REL(dev10) REL(cb11)
           REL(layout11) REL(ps11) REL(vs11) REL(vb11) REL(rtv11) REL(sc11)
               REL(ctx11) REL(dev11)
 #undef REL
@@ -104,15 +105,26 @@ static bool compileShader(const char* entry, const char* profile,
   ID3DBlob* errors = nullptr;
   D3D_SHADER_MACRO macros[] = {{"LEGACY9", legacy ? "1" : "0"},
                                {nullptr, nullptr}};
+  wchar_t exe[MAX_PATH] = {};
+  GetModuleFileNameW(nullptr, exe, MAX_PATH);
+  std::wstring path(exe);
+  size_t pos = path.find_last_of(L"\\/");
+  path = path.substr(0, pos + 1) + L"shaders\\effects.hlsl";
   HRESULT hr = D3DCompileFromFile(
-      L"shaders/effects.hlsl", macros, D3D_COMPILE_STANDARD_FILE_INCLUDE, entry,
-      profile, D3DCOMPILE_ENABLE_STRICTNESS, 0, blob, &errors);
+      path.c_str(), macros, D3D_COMPILE_STANDARD_FILE_INCLUDE, entry, profile,
+      D3DCOMPILE_ENABLE_STRICTNESS, 0, blob, &errors);
   if (FAILED(hr)) {
-    g_error = L"Shader compile failed: ";
-    if (errors) g_error += std::wstring((wchar_t*)L"", 0);
+    g_error = L"Shader compile failed (HRESULT " +
+              std::to_wstring((unsigned long)hr) + L"):\n";
     if (errors) {
-      std::string s((char*)errors->GetBufferPointer(), errors->GetBufferSize());
-      g_error += std::wstring(s.begin(), s.end());
+      int n = MultiByteToWideChar(CP_UTF8, 0, (char*)errors->GetBufferPointer(),
+                                  (int)errors->GetBufferSize(), nullptr, 0);
+      if (n > 0) {
+        std::wstring msg(n, L'\0');
+        MultiByteToWideChar(CP_UTF8, 0, (char*)errors->GetBufferPointer(),
+                            (int)errors->GetBufferSize(), &msg[0], n);
+        g_error += msg;
+      }
       errors->Release();
     }
     return false;

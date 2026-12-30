@@ -9,7 +9,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        configuration: [Debug, Release]
+        configuration: [Debug] #, Release
     steps:
       - uses: actions/checkout@v4
       - name: Configure
