@@ -7,14 +7,14 @@ A Windows-native diagnostic scene for comparing Direct3D 9, 10, and 11 rendering
 - **Up / Down:** previous / next Direct3D API (9, 10, 11).
 - **Left / Right:** previous / next effect.
 - **F** or **Alt+Enter:** toggle fullscreen.
-- The on-screen overlay displays the active API and effect. The fullscreen button is the only visible control.
+- The on-screen overlay displays the active API and effect. The fullscreen button, F, and Alt+Enter toggle fullscreen. The status overlay is still a Windows child control in this revision.
 
 ## Effects
 
 - Baseline scene
 - Lambert diffuse lighting
 - Phong-style specular lighting
-- Projected-shadow approximation
+- Cube silhouette shadow (ray-box projection)
 - Approximate ambient occlusion
 - Environment/reflection approximation
 - Toon shading
@@ -27,7 +27,7 @@ A Windows-native diagnostic scene for comparing Direct3D 9, 10, and 11 rendering
 - Rim lighting
 - Procedural bump/detail
 
-Some entries remain visual approximations: AO, bloom, reflection, and deferred-style composition are not yet full multi-pass implementations. The projected-shadow mode is an analytic approximation rather than a shadow-map pass. The purpose of this version is to provide real 3D geometry, perspective/depth testing, and consistent API selection for stereo and shader-path diagnostics.
+Some entries remain visual approximations: AO, bloom, reflection, and deferred-style composition are not yet full multi-pass implementations. The cube shadow mode tests the rotating cube volume in light space and projects its silhouette onto the ground, so the shadow follows the cube instead of a fixed sphere. It is a geometry-derived planar ray-box shadow, not a depth shadow map. GTA IV-style Facetted Shadow Mapping, cascaded maps, PCF, VSM, and CHSS are not yet implemented in this revision. The purpose of this version is to provide real 3D geometry, perspective/depth testing, and consistent API selection for stereo and shader-path diagnostics.
 
 ## Build
 

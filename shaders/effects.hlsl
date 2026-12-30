@@ -19,7 +19,7 @@ float4 PSMain(VSOut i):COLOR0{
 #else
 float4 PSMain(VSOut i):SV_TARGET{
 #endif
-float3 n=normalize(i.normal);float3 lightPos=float3(-2.4,4.2,-1.2);float3 l=normalize(lightPos-i.world);float3 v=normalize(float3(3.1,2.25,-5.1)-i.world);float ndl=saturate(dot(n,l));float3 base=i.normal.y>.8?float3(.42,.39,.32):float3(.18+.12*saturate(i.uv.x),.42,.76);float shadow=1;if(i.world.y<-.68&&i.world.z>-.5){float2 q=i.world.xz-lightPos.xz;shadow=length(q-float2(.1,1.0))<.72?.3:1;}float ao=saturate(.88-.12*abs(n.y)-.04*length(i.world));float3 color=base;int mode=(int)Params.y;
+float3 n=normalize(i.normal);float3 lightPos=float3(-2.4,4.2,-1.2);float3 l=normalize(lightPos-i.world);float3 v=normalize(float3(3.1,2.25,-5.1)-i.world);float ndl=saturate(dot(n,l));float3 base=i.normal.y>.8?float3(.42,.39,.32):float3(.18+.12*saturate(i.uv.x),.42,.76);float shadow=1;if(i.world.y<-.68){float angle=Params.x*.55;float c=cos(angle),sn=sin(angle);float3 origin=i.world-float3(0,0,1.6);float3 direction=lightPos-i.world;float3 ro=float3(origin.x*c-origin.z*sn,origin.y,origin.x*sn+origin.z*c);float3 rd=float3(direction.x*c-direction.z*sn,direction.y,direction.x*sn+direction.z*c);float3 inv=1.0/max(abs(rd),float3(.00001,.00001,.00001))*sign(rd);float3 t0=(-.7-ro)*inv;float3 t1=(.7-ro)*inv;float3 tmin=min(t0,t1);float3 tmax=max(t0,t1);float enter=max(max(tmin.x,tmin.y),tmin.z);float leave=min(min(tmax.x,tmax.y),tmax.z);if(leave>max(enter,0)&&enter<1)shadow=.22;}float ao=saturate(.88-.12*abs(n.y)-.04*length(i.world));float3 color=base;int mode=(int)Params.y;
 if(mode==0)color=base*(.2+ndl)+.08;
 else if(mode==1)color=base*(.12+ndl);
 else if(mode==2)color=base*(.12+ndl)+pow(saturate(dot(reflect(-l,n),v)),32);

@@ -39,7 +39,7 @@ static const wchar_t* apiNames[] = {L"Direct3D 9", L"Direct3D 10",
 static const wchar_t* effectNames[] = {L"Scene / baseline",
                                        L"Direct lighting (Lambert)",
                                        L"Phong specular",
-                                       L"Projected shadow",
+                                       L"Cube silhouette shadow (ray-box projection)",
                                        L"Screen-space AO (approx.)",
                                        L"Environment reflection",
                                        L"Toon shading",
@@ -670,6 +670,7 @@ static LRESULT CALLBACK wndProc(HWND h, UINT m, WPARAM w, LPARAM l) {
       }
       break;
     case WM_KEYDOWN:
+      if (l & (1LL << 30)) return 0;
       if (w == VK_UP) {
         cycleApi(-1);
         return 0;
